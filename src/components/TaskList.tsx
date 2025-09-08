@@ -1,29 +1,30 @@
 
-import type { TaskData } from '../types';
-
 import Task, { TaskState } from './Task';
 
-type TaskListProps = {
-  /** Checks if it's in loading state */
-  loading?: boolean;
-  /** The list of tasks */
-  tasks: TaskData[];
-  /** Event to change the task to pinned */
-  onPinTask: (id: string) => void;
-  /** Event to change the task to archived */
-  onArchiveTask: (id: string) => void;
-};
+import { useDispatch, useSelector } from 'react-redux';
 
-export default function TaskList({
-  loading = false,
-  tasks,
-  onPinTask,
-  onArchiveTask,
-}: TaskListProps) {
-  const events = {
-    onPinTask,
-    onArchiveTask,
+import { updateTaskState, AppDispatch } from '../lib/store';
+import { getTasksInOrder, getTaskBox } from '../lib/selectors';
+
+export default function TaskList() {
+  const {status} = useSelector(getTaskBox);
+  const tasksInOrder = useSelector(getTasksInOrder);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const pinTask = (value: string) => {
+    // We're dispatching the Pinned event back to our store
+    dispatch(updateTaskState({ id: value, newTaskState: TaskState.TASK_PINNED }));
   };
+  const archiveTask = (value: string) => {
+    // We're dispatching the Archive event back to our store
+    dispatch(updateTaskState({ id: value, newTaskState: TaskState.TASK_ARCHIVED }));
+  };
+  
+  const events = {
+    onPinTask: pinTask,
+    onArchiveTask: archiveTask,
+  };
+
   const LoadingRow = (
     <div className="loading-item">
       <span className="glow-checkbox" />
@@ -32,7 +33,7 @@ export default function TaskList({
       </span>
     </div>
   );
-  if (loading) {
+  if (status === 'loading') {
     return (
       <div className="list-items" data-testid="loading" key={"loading"}>
         {LoadingRow}
@@ -44,7 +45,7 @@ export default function TaskList({
       </div>
     );
   }
-  if (tasks.length === 0) {
+  if (tasksInOrder.length === 0) {
     return (
       <div className="list-items" key={"empty"} data-testid="empty">
         <div className="wrapper-message">
@@ -56,14 +57,13 @@ export default function TaskList({
     );
   }
 
-  const tasksInOrder = [
-    ...tasks.filter((t) => t.state === TaskState.TASK_PINNED),
-    ...tasks.filter((t) => t.state !== TaskState.TASK_PINNED),
-  ];
   return (
-    <div className="list-items">
+    <div className="list-items" data-testid="success" key="success">
       {tasksInOrder.map((task) => (
-        <Task key={task.id} task={task} {...events} />
+        <Task 
+        key={task.id} 
+        task={task}
+        {...events} />
       ))}
     </div>
   );
