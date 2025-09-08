@@ -46,6 +46,7 @@ export default function Task({
           name="title"
           id={`title-${id}`}
           placeholder="Input title"
+          style={{ textOverflow: 'ellipsis' }}
         />
       </label>
       {state !== TaskState.TASK_ARCHIVED && (
