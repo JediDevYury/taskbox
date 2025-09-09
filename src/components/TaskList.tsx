@@ -26,16 +26,18 @@ export default function TaskList() {
   };
 
   const LoadingRow = (
-    <div className="loading-item">
-      <span className="glow-checkbox" />
+    <div className="h-12 w-full bg-white flex items-center leading-4 pl-4">
+      <span className="mr-4 w-3 h-3 animate-glow bg-gray-200 text-transparent inline-block" />
       <span className="glow-text">
-        <span>Loading</span> <span>cool</span> <span>state</span>
+        <span className="animate-glow bg-gray-200 text-transparent inline-block">Loading</span>{' '}
+        <span className="animate-glow bg-gray-200 text-transparent inline-block">cool</span>{' '}
+        <span className="animate-glow bg-gray-200 text-transparent inline-block">state</span>
       </span>
     </div>
   );
   if (status === 'loading') {
     return (
-      <div className="list-items" data-testid="loading" key={"loading"}>
+      <div className="relative bg-white min-h-[288px]" data-testid="loading" key={"loading"}>
         {LoadingRow}
         {LoadingRow}
         {LoadingRow}
@@ -47,23 +49,25 @@ export default function TaskList() {
   }
   if (tasksInOrder.length === 0) {
     return (
-      <div className="list-items" key={"empty"} data-testid="empty">
-        <div className="wrapper-message">
-          <span className="icon-check" />
-          <p className="title-message">You have no tasks</p>
-          <p className="subtitle-message">Sit back and relax</p>
+      <div className="relative bg-white min-h-[288px]" key={"empty"} data-testid="empty">
+        <div className="absolute top-[45%] right-0 left-0 w-auto h-auto -translate-y-1/2 text-center">
+          <span className="icon-check text-[48px] leading-[56px] text-brand block" />
+          <p className="text-base leading-6 font-extrabold text-slate-700">You have no tasks</p>
+          <p className="text-sm leading-5 text-slate-700">Sit back and relax</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="list-items" data-testid="success" key="success">
-      {tasksInOrder.map((task) => (
-        <Task 
-        key={task.id} 
-        task={task}
-        {...events} />
+    <div className="relative bg-white min-h-[288px]" data-testid="success" key="success">
+      {tasksInOrder.map((task, index) => (
+        <Task
+          key={task.id}
+          task={task}
+          isFirst={index === 0}
+          {...events}
+        />
       ))}
     </div>
   );
